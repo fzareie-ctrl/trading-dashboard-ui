@@ -1,0 +1,409 @@
+# Converts the ZIP of per-project XLSX files into public/data/portfolio.json
+param(
+  [string]$ZipPath = "$(Split-Path -Parent $PSScriptRoot)/data/All NPV 19-10-2025.zip",
+  [string]$OutputPath = "$(Split-Path -Parent $PSScriptRoot)/public/data/portfolio.json",
+  [string]$MasterExcelPath = "$(Split-Path -Parent $PSScriptRoot)/data/Data 2025-10-19.xlsx"
+)
+
+Add-Type -AssemblyName System.IO.Compression
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+
+function Get-XlsxRows {
+  param([System.IO.Compression.ZipArchiveEntry]$Entry)
+
+  $ms = New-Object System.IO.MemoryStream
+  $entryStream = $Entry.Open()
+  $entryStream.CopyTo($ms)
+  $entryStream.Dispose()
+  $ms.Position = 0
+
+  $innerZip = New-Object System.IO.Compression.ZipArchive($ms)
+
+  $sheetEntry = $innerZip.GetEntry('xl/worksheets/sheet1.xml')
+  if (-not $sheetEntry) { $innerZip.Dispose(); return @() }
+  $sheetReader = New-Object System.IO.StreamReader($sheetEntry.Open())
+  [xml]$sheetXml = $sheetReader.ReadToEnd()
+  $sheetReader.Dispose()
+
+  $sharedStrings = @{}
+  $sharedEntry = $innerZip.GetEntry('xl/sharedStrings.xml')
+  if ($sharedEntry) {
+    $sharedReader = New-Object System.IO.StreamReader($sharedEntry.Open())
+    [xml]$sharedXml = $sharedReader.ReadToEnd()
+    $sharedReader.Dispose()
+    $nsShared = New-Object System.Xml.XmlNamespaceManager($sharedXml.NameTable)
+    $nsShared.AddNamespace('a','http://schemas.openxmlformats.org/spreadsheetml/2006/main')
+    $i = 0
+    foreach ($si in $sharedXml.SelectNodes('//a:si',$nsShared)) {
+      $sharedStrings[$i] = $si.InnerText
+      $i++
+    }
+  }
+
+  $ns = New-Object System.Xml.XmlNamespaceManager($sheetXml.NameTable)
+  $ns.AddNamespace('a','http://schemas.openxmlformats.org/spreadsheetml/2006/main')
+  $rows = @()
+  foreach ($row in $sheetXml.SelectNodes('//a:sheetData/a:row',$ns)) {
+    $cells = @()
+    foreach ($c in $row.SelectNodes('a:c',$ns)) {
+      $t = $c.GetAttribute('t')
+      $vNode = $c.SelectSingleNode('a:v',$ns)
+      $v = if ($vNode) { $vNode.InnerText } else { '' }
+      if ($t -eq 's' -and $v -ne '') { $v = $sharedStrings[[int]$v] }
+      $cells += $v
+    }
+    $rows += ,$cells
+  }
+
+  $innerZip.Dispose()
+  return $rows
+}
+
+function Load-MasterCustomerLookup {
+  param([string]$excelPath)
+  if (-not (Test-Path $excelPath)) { return @{} }
+
+  $lookup = @{}
+  try {
+    $fs = [System.IO.File]::Open($excelPath, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, [System.IO.FileShare]::ReadWrite)
+    $zip = [System.IO.Compression.ZipArchive]::new($fs, [System.IO.Compression.ZipArchiveMode]::Read)
+
+    # helper for shared strings
+    function Get-CellValue($c, $ns, $sharedMap) {
+      $t = $c.GetAttribute('t')
+      $vNode = $c.SelectSingleNode('a:v',$ns)
+      $v = if ($vNode) { $vNode.InnerText } else { '' }
+      if ($t -eq 's' -and $v -ne '') { return $sharedMap[[int]$v] }
+      return $v
+    }
+
+    $sharedEntry = $zip.GetEntry('xl/sharedStrings.xml')
+    $sharedMap = @{}
+    if ($sharedEntry) {
+      $rr2 = [System.IO.StreamReader]::new($sharedEntry.Open())
+      [xml]$ss2 = $rr2.ReadToEnd()
+      $rr2.Close()
+      $ns2 = New-Object System.Xml.XmlNamespaceManager($ss2.NameTable)
+      $ns2.AddNamespace('a','http://schemas.openxmlformats.org/spreadsheetml/2006/main')
+      $i2 = 0
+      foreach ($si in $ss2.SelectNodes('//a:si',$ns2)) { $sharedMap[$i2] = $si.InnerText; $i2++ }
+    }
+
+    foreach ($sheetName in @('sheet1','sheet2','sheet3','sheet4','sheet5','sheet6','sheet7','sheet8')) {
+      $entryPath = "xl/worksheets/$sheetName.xml"
+      $sheetEntry = $zip.GetEntry($entryPath)
+      if (-not $sheetEntry) { continue }
+      $sr = [System.IO.StreamReader]::new($sheetEntry.Open())
+      [xml]$sheet = $sr.ReadToEnd()
+      $sr.Close()
+      $ns = New-Object System.Xml.XmlNamespaceManager($sheet.NameTable)
+      $ns.AddNamespace('a','http://schemas.openxmlformats.org/spreadsheetml/2006/main')
+      $rows = $sheet.SelectNodes('//a:sheetData/a:row',$ns) | Select-Object -Skip 1
+      foreach ($row in $rows) {
+        $cells = $row.SelectNodes('a:c',$ns)
+        if ($cells.Count -lt 2) { continue }
+        $code = Get-CellValue $cells[0] $ns $sharedMap
+        $customer = Get-CellValue $cells[1] $ns $sharedMap
+        if ($code -and $customer) { $lookup[$code] = $customer }
+      }
+    }
+
+    $zip.Dispose()
+    $fs.Dispose()
+  } catch {
+    Write-Warning "Failed to read master Excel: $_"
+  }
+  return $lookup
+}
+
+function Load-ContractSheetLookup {
+  param([string]$excelPath)
+  if (-not (Test-Path $excelPath)) { return @{} }
+
+  $map = @{}
+  try {
+    $fs = [System.IO.File]::Open($excelPath, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, [System.IO.FileShare]::ReadWrite)
+    $zip = [System.IO.Compression.ZipArchive]::new($fs, [System.IO.Compression.ZipArchiveMode]::Read)
+
+    $shared = @{}
+    $sharedEntry = $zip.GetEntry('xl/sharedStrings.xml')
+    if ($sharedEntry) {
+      $rr = [System.IO.StreamReader]::new($sharedEntry.Open())
+      [xml]$ss = $rr.ReadToEnd()
+      $rr.Close()
+      $nsS = New-Object System.Xml.XmlNamespaceManager($ss.NameTable)
+      $nsS.AddNamespace('a','http://schemas.openxmlformats.org/spreadsheetml/2006/main')
+      $i = 0
+      foreach ($si in $ss.SelectNodes('//a:si',$nsS)) { $shared[$i] = $si.InnerText; $i++ }
+    }
+
+    function Get-CellVal($c, $ns, $sharedMap) {
+      $t = $c.GetAttribute('t')
+      $vNode = $c.SelectSingleNode('a:v',$ns)
+      $v = if ($vNode) { $vNode.InnerText } else { '' }
+      if ($t -eq 's' -and $v -ne '') { return $sharedMap[[int]$v] }
+      return $v
+    }
+
+    # Sheet1: A code, B customer, C term, D product, G sales, J purchase, S origin
+    $sheetEntry = $zip.GetEntry('xl/worksheets/sheet1.xml')
+    if ($sheetEntry) {
+      $sr = [System.IO.StreamReader]::new($sheetEntry.Open())
+      [xml]$sheet = $sr.ReadToEnd()
+      $sr.Close()
+      $ns = New-Object System.Xml.XmlNamespaceManager($sheet.NameTable)
+      $ns.AddNamespace('a','http://schemas.openxmlformats.org/spreadsheetml/2006/main')
+      $rows = $sheet.SelectNodes('//a:sheetData/a:row',$ns) | Select-Object -Skip 1
+      foreach ($row in $rows) {
+        $cells = $row.SelectNodes('a:c',$ns)
+        if ($cells.Count -lt 10) { continue }
+        $code = Get-CellVal $cells[0] $ns $shared
+        if (-not $code) { continue }
+        $customer = if ($cells.Count -gt 1) { Get-CellVal $cells[1] $ns $shared } else { '' }
+        $term = if ($cells.Count -gt 2) { Get-CellVal $cells[2] $ns $shared } else { '' }
+        $product = if ($cells.Count -gt 3) { Get-CellVal $cells[3] $ns $shared } else { '' }
+        $sales = if ($cells.Count -gt 6) { To-Number (Get-CellVal $cells[6] $ns $shared) } else { 0 }
+        $purchase = if ($cells.Count -gt 9) { To-Number (Get-CellVal $cells[9] $ns $shared) } else { 0 }
+        $origin = if ($cells.Count -gt 18) { Get-CellVal $cells[18] $ns $shared } else { '' }
+        $map[$code] = @{
+          customer = $customer
+          term = $term
+          product = $product
+          sales = $sales
+          purchase = $purchase
+          origin = $origin
+        }
+      }
+    }
+
+    $zip.Dispose()
+    $fs.Dispose()
+  } catch {
+    Write-Warning "Failed to load contract sheet lookup: $_"
+  }
+
+  return $map
+}
+
+function Load-DemandLookup {
+  param([string]$excelPath)
+  if (-not (Test-Path $excelPath)) { return @{} }
+
+  $map = @{}
+  try {
+    $fs = [System.IO.File]::Open($excelPath, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, [System.IO.FileShare]::ReadWrite)
+    $zip = [System.IO.Compression.ZipArchive]::new($fs, [System.IO.Compression.ZipArchiveMode]::Read)
+
+    $shared = @{}
+    $sharedEntry = $zip.GetEntry('xl/sharedStrings.xml')
+    if ($sharedEntry) {
+      $rr = [System.IO.StreamReader]::new($sharedEntry.Open())
+      [xml]$ss = $rr.ReadToEnd()
+      $rr.Close()
+      $nsS = New-Object System.Xml.XmlNamespaceManager($ss.NameTable)
+      $nsS.AddNamespace('a','http://schemas.openxmlformats.org/spreadsheetml/2006/main')
+      $i = 0
+      foreach ($si in $ss.SelectNodes('//a:si',$nsS)) { $shared[$i] = $si.InnerText; $i++ }
+    }
+
+    function Get-CellVal($c, $ns, $sharedMap) {
+      $t = $c.GetAttribute('t')
+      $vNode = $c.SelectSingleNode('a:v',$ns)
+      $v = if ($vNode) { $vNode.InnerText } else { '' }
+      if ($t -eq 's' -and $v -ne '') { return $sharedMap[[int]$v] }
+      return $v
+    }
+    function ColLetter($cellRef) {
+      return ([regex]::Match($cellRef,'^[A-Z]+')).Value
+    }
+
+    # Table 3 (Demands): A customer, B code, C item, D sales, E received, F delivery (serial), G receivable
+    # Workbook relationship shows Table 3 at sheet5.xml (rId5)
+    $sheetEntry = $zip.GetEntry('xl/worksheets/sheet5.xml')
+    if ($sheetEntry) {
+      $sr = [System.IO.StreamReader]::new($sheetEntry.Open())
+      [xml]$sheet = $sr.ReadToEnd()
+      $sr.Close()
+      $ns = New-Object System.Xml.XmlNamespaceManager($sheet.NameTable)
+      $ns.AddNamespace('a','http://schemas.openxmlformats.org/spreadsheetml/2006/main')
+      $rows = $sheet.SelectNodes('//a:sheetData/a:row',$ns)
+  foreach ($row in $rows) {
+    $vals = @{}
+    foreach ($c in $row.SelectNodes('a:c',$ns)) {
+      $col = ColLetter($c.GetAttribute('r'))
+      $vals[$col] = Get-CellVal $c $ns $shared
+    }
+    $code = $vals['B']
+    if (-not $code) { continue }
+    # کد باید شبیه شناسه پروژه باشد (عددی با طول >=3)
+    if (-not ($code -as [double]) -or ($code -as [string]).Length -lt 3) { continue }
+
+    $customer = $vals['A']
+    $item = $vals['C']
+    $sales = To-Number ($vals['D'])
+    $received = To-Number ($vals['E'])
+        $deliverySerial = $vals['F']
+        $delivery = ExcelSerial-ToDate $deliverySerial
+        $receivable = To-Number ($vals['G'])
+    $map[$code] = @{
+      customer   = $customer
+      item       = $item
+      sales      = $sales
+      received   = $received
+      delivery   = $delivery
+      receivable = $receivable
+    }
+  }
+    }
+
+    $zip.Dispose()
+    $fs.Dispose()
+  } catch {
+    Write-Warning "Failed to load demands sheet: $_"
+  }
+  return $map
+}
+
+function To-Number {
+  param($value)
+  if (-not $value) { return 0 }
+  $clean = ($value -replace ',','')
+  $n = 0
+  [double]::TryParse($clean, [System.Globalization.NumberStyles]::Any, [System.Globalization.CultureInfo]::InvariantCulture, [ref]$n) | Out-Null
+  return [double]$n
+}
+
+function ExcelSerial-ToDate {
+  param($serial)
+  if (-not $serial) { return $null }
+  try {
+    return ([datetime]'1899-12-30').AddDays([double]$serial).ToString('yyyy-MM-dd')
+  } catch { return $null }
+}
+
+if (-not (Test-Path $ZipPath)) {
+  Write-Error "ZIP not found: $ZipPath"
+  exit 1
+}
+
+$customerLookup = Load-MasterCustomerLookup -excelPath $MasterExcelPath
+$contractLookup = Load-ContractSheetLookup -excelPath $MasterExcelPath
+$demandLookup = Load-DemandLookup -excelPath $MasterExcelPath
+$demandLookup = Load-DemandLookup -excelPath $MasterExcelPath
+
+$zip = [System.IO.Compression.ZipFile]::OpenRead($ZipPath)
+$entries = $zip.Entries | Where-Object { $_.FullName -like '*NPV-IRR-*.xlsx' }
+
+$projects = @()
+foreach ($entry in $entries) {
+  $rows = Get-XlsxRows -Entry $entry
+  if ($rows.Count -lt 2) { continue }
+
+  $summary = $rows[1]
+  $code = $summary[0]
+  $name = if ($summary.Count -gt 1) { $summary[1] } else { '' }
+  $product = if ($summary.Count -gt 2) { $summary[2] } else { '' }
+  $customer = if ($summary.Count -gt 9) { $summary[9] } else { '' }
+  if (-not $customer -and $code -and $customerLookup.ContainsKey($code)) {
+    $customer = $customerLookup[$code]
+  }
+  # Based on sheet structure, column 12 holds total purchase and column 13 total sales, so map accordingly
+  $purchase = if ($summary.Count -gt 11) { To-Number $summary[11] } else { 0 }
+  $sales    = if ($summary.Count -gt 12) { To-Number $summary[12] } else { 0 }
+  $npv = if ($summary.Count -gt 6) { To-Number $summary[6] } else { 0 }
+  $irr = if ($summary.Count -gt 7) { To-Number $summary[7] } else { 0 }
+  $npvAll = if ($summary.Count -gt 8) { To-Number $summary[8] } else { 0 }
+  $actualDelivery = $null
+
+  $cashRows = $rows | Select-Object -Skip 3
+  $cashflows = @()
+  $totalIn = 0
+  $totalOut = 0
+  foreach ($r in $cashRows) {
+    if (-not $r -or $r.Count -lt 3) { continue }
+    $tmp = 0
+    if (-not ([double]::TryParse($r[0], [ref]$tmp))) { continue }
+    $date = ExcelSerial-ToDate $r[0]
+    $amount = To-Number $r[2]
+    if ($amount -eq 0) { continue }
+    $type = if ($amount -gt 0) { 'IN' } else { 'OUT' }
+    $signedAmount = if ($type -eq 'IN') { $amount } else { -1 * [math]::Abs($amount) }
+    if ($type -eq 'IN') { $totalIn += $amount } else { $totalOut += [math]::Abs($amount) }
+    $cashflows += [pscustomobject]@{
+      date     = $date
+      type     = $type
+      amount   = $signedAmount
+      currency = 'USD'
+      note     = $r[3]
+    }
+  }
+
+  # If sales/purchase are missing but cashflow totals exist, backfill from totals
+  if ($sales -eq 0 -and $totalIn -gt 0) { $sales = $totalIn }
+  if ($purchase -eq 0 -and $totalOut -gt 0) { $purchase = $totalOut }
+
+  # contract sheet fallback: sales/purchase/term/origin
+  $term = ""
+  $origin = ""
+  if ($code -and $contractLookup.ContainsKey($code)) {
+    $cl = $contractLookup[$code]
+    if ($sales -eq 0 -and $cl.sales) { $sales = $cl.sales }
+    if ($purchase -eq 0 -and $cl.purchase) { $purchase = $cl.purchase }
+    if (-not $customer -and $cl.customer) { $customer = $cl.customer }
+    if (-not $product -and $cl.product) { $product = $cl.product }
+    if ($cl.term) { $term = $cl.term }
+    if ($cl.origin) { $origin = $cl.origin }
+  }
+
+  # Demands sheet (receivables, optional sales/received/delivery)
+  $receivables = 0
+  if ($code -and $demandLookup.ContainsKey($code)) {
+    $dl = $demandLookup[$code]
+    if (-not $customer -and $dl.customer) { $customer = $dl.customer }
+    if (-not $product -and $dl.item) { $product = $dl.item }
+    if ($sales -eq 0 -and $dl.sales) { $sales = $dl.sales }
+    if ($dl.receivable) { $receivables = $dl.receivable }
+    if (-not $actualDelivery -and $dl.delivery) { $actualDelivery = $dl.delivery }
+  }
+
+  $project = [pscustomobject]@{
+    id           = "$code"
+    code         = "$code"
+    name         = if ($name) { "$code - $name" } else { "$code" }
+    customer     = @{ name = $customer; country = $null }
+    productGroup = $product
+    equipmentType= $product
+    contract     = @{ currency = 'USD'; salesAmount = $sales; purchaseAmount = $purchase; term = $term; origin = $origin }
+    dates        = @{ start = $null; plannedDelivery = $null; actualDelivery = $actualDelivery }
+    status       = 'IN_PROGRESS'
+    progress     = 1
+    financials   = @{
+      npv            = $npv
+      irr            = $irr
+      npvAllPayments = $npvAll
+      grossMargin    = $sales - $purchase
+      totalInflow    = $totalIn
+      totalOutflow   = $totalOut
+      netCash        = $totalIn - $totalOut
+      receivables    = $receivables
+      payables       = 0
+    }
+    risk        = @{ level = 'LOW'; tags = @(); notes = '' }
+    milestones  = @()
+    cashflows   = $cashflows
+  }
+
+  $projects += $project
+}
+
+$zip.Dispose()
+
+$portfolio = [pscustomobject]@{
+  generatedAt = (Get-Date).ToString('o')
+  currency    = 'USD'
+  projects    = $projects
+}
+
+$json = $portfolio | ConvertTo-Json -Depth 6
+[System.IO.File]::WriteAllText($OutputPath, $json)
+Write-Host "Wrote $($projects.Count) projects to $OutputPath"

@@ -1,0 +1,239 @@
+/* ===========================
+   Dashboard Page - Modern & Professional
+   =========================== */
+
+/* Header Section */
+.dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.dashboard-header-left h1 {
+  font-size: 32px;
+  font-weight: 700;
+  margin: 0;
+  color: #111827;
+  letter-spacing: -0.5px;
+}
+
+.dashboard-header-left p {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.dashboard-controls {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+/* KPI Grid Section */
+.dashboard-kpi-section {
+  margin-bottom: 40px;
+}
+
+.dashboard-kpi-section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #374151;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 16px;
+  padding: 0 0 8px 0;
+  border-bottom: 2px solid #f0f0f0;
+}
+
+.dashboard-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.dashboard-kpi-card {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  border: 1px solid #f0f0f0;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+
+.dashboard-kpi-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.dashboard-kpi-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  border-color: #e0e0e0;
+  transform: translateY(-2px);
+}
+
+.dashboard-kpi-card:hover::before {
+  opacity: 1;
+}
+
+.dashboard-kpi-card.active {
+  background: linear-gradient(135deg, #f0f4ff, #f8f5ff);
+  border-color: #d1d5db;
+}
+
+.dashboard-kpi-card.active::before {
+  opacity: 1;
+}
+
+.dashboard-kpi-card.warning {
+  border-left: 4px solid #f97316;
+}
+
+.dashboard-kpi-label {
+  font-size: 12px;
+  color: #6b7280;
+  font-weight: 500;
+  margin-bottom: 8px;
+  text-transform: capitalize;
+}
+
+.dashboard-kpi-value {
+  font-size: 22px;
+  font-weight: 700;
+  color: #111827;
+  letter-spacing: -0.3px;
+  word-break: break-word;
+}
+
+/* Content Sections */
+.dashboard-section {
+  margin-bottom: 40px;
+}
+
+.dashboard-section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #374151;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 16px;
+  padding: 0 0 8px 0;
+  border-bottom: 2px solid #f0f0f0;
+}
+
+.dashboard-section-content {
+  background: #ffffff;
+  border-radius: 12px;
+  border: 1px solid #f0f0f0;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+/* Main Layout */
+.dashboard-main {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 40px;
+}
+
+.dashboard-left {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.dashboard-right {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.dashboard-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: flex-start;
+}
+
+@media (max-width: 1024px) {
+  .dashboard-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .dashboard-header-left h1 {
+    font-size: 26px;
+  }
+
+  .dashboard-kpi-grid {
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+  }
+
+  .dashboard-kpi-card {
+    padding: 12px;
+  }
+
+  .dashboard-kpi-label {
+    font-size: 11px;
+  }
+
+  .dashboard-kpi-value {
+    font-size: 18px;
+  }
+
+  .dashboard-controls {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+
+/* Smooth animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dashboard-kpi-card,
+.dashboard-section-content {
+  animation: fadeIn 0.3s ease-out;
+}
+
+/* Print styles */
+@media print {
+  .dashboard-kpi-grid {
+    break-inside: avoid;
+  }
+
+  .dashboard-section {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

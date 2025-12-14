@@ -1,0 +1,194 @@
+/* ===========================
+   Sections CSS - TopCustomers & RiskSummary
+   =========================== */
+
+/* Top Customers Section */
+.top-customers {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.top-customers h2 {
+  font-size: 14px;
+  font-weight: 600;
+  color: #374151;
+  margin: 0;
+}
+
+.top-customers-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.top-customers-table thead {
+  background-color: #f9fafb;
+  border-bottom: 2px solid #e5e7eb;
+}
+
+.top-customers-table th {
+  padding: 12px;
+  text-align: right;
+  font-weight: 600;
+  color: #374151;
+}
+
+.top-customers-table td {
+  padding: 12px;
+  border-bottom: 1px solid #f0f0f0;
+  color: #1f2937;
+}
+
+.delay-badge {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.delay-ok { background: #ecfdf3; color: #166534; }
+.delay-warn { background: #fff7ed; color: #c2410c; }
+.delay-bad { background: #fef2f2; color: #b91c1c; }
+.delay-unknown { background: #f3f4f6; color: #4b5563; }
+
+.top-customers-table tbody tr:hover {
+  background-color: #f9fafb;
+}
+
+.top-customers p {
+  color: #6b7280;
+  font-size: 13px;
+  margin: 0;
+}
+
+/* Risk Summary Section */
+.risk-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.risk-summary h2 {
+  font-size: 14px;
+  font-weight: 600;
+  color: #374151;
+  margin: 0;
+}
+
+.risk-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.risk-summary-card {
+  background: #ffffff;
+  border-radius: 8px;
+  padding: 16px;
+  border: 1px solid #f0f0f0;
+}
+
+.risk-summary-card h3 {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1f2937;
+  margin: 0 0 12px 0;
+}
+
+.risk-summary-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.risk-summary-table thead {
+  background-color: #f9fafb;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.risk-summary-table th {
+  padding: 10px;
+  text-align: right;
+  font-weight: 600;
+  color: #374151;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.risk-summary-table td {
+  padding: 10px;
+  border-bottom: 1px solid #f0f0f0;
+  color: #1f2937;
+}
+
+.risk-summary-table tbody tr:hover {
+  background-color: #f9fafb;
+}
+
+.risk-level-high {
+  color: #dc2626;
+  font-weight: 600;
+}
+
+.risk-level-medium {
+  color: #f59e0b;
+  font-weight: 600;
+}
+
+.risk-level-low {
+  color: #10b981;
+  font-weight: 600;
+}
+
+/* Top High Risk Projects */
+.top-high-risk {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.top-high-risk-item {
+  padding: 12px;
+  background: #fef2f2;
+  border-left: 3px solid #dc2626;
+  border-radius: 4px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.top-high-risk-name {
+  font-weight: 500;
+  color: #1f2937;
+}
+
+.top-high-risk-npv {
+  color: #dc2626;
+  font-weight: 600;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .risk-summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .top-customers-table th,
+  .top-customers-table td,
+  .risk-summary-table th,
+  .risk-summary-table td {
+    padding: 10px 8px;
+    font-size: 12px;
+  }
+}
+
+/* Print styles */
+@media print {
+  .top-customers,
+  .risk-summary {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

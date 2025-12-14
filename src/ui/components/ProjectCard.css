@@ -1,0 +1,267 @@
+/* Styles for ProjectCard stages table and small UI polish */
+.project-card {
+  font-family: var(
+    --font-sans,
+    "Vazirmatn",
+    "IRANSansWeb",
+    "IRANSans",
+    "Tahoma",
+    "Segoe UI",
+    Arial,
+    sans-serif
+  );
+  color: #222;
+}
+
+.pc-breakdown-compact {
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.pc-dl-row-clickable {
+  cursor: pointer;
+}
+
+.pc-stages-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.pc-stages-title {
+  font-weight: 700;
+  color: #1f2937;
+}
+.pc-stages-summary {
+  background: #f3f4f6;
+  color: #374151;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+}
+
+.pc-table-stages {
+  display: none;
+}
+
+.milestone-row-done {
+  background: linear-gradient(90deg, rgba(236,253,245,0.8), rgba(237,249,255,0.6));
+}
+.milestone-row-current {
+  background: linear-gradient(90deg, rgba(255,249,230,0.8), rgba(255,244,229,0.6));
+}
+
+.pc-stage-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pc-stage-bar {
+  width: 160px;
+  height: 10px;
+  background: #e6e7eb;
+  border-radius: 999px;
+  overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.5);
+}
+.pc-stage-fill {
+  height: 100%;
+  transition: width 350ms ease;
+}
+.pc-stage-fill.done {
+  background: linear-gradient(90deg, #16a34a, #34d399);
+}
+.pc-stage-fill.current {
+  background: linear-gradient(90deg, #f59e0b, #fbbf24);
+}
+.pc-stage-fill.upcoming {
+  background: linear-gradient(90deg, #9ca3af, #c7cbd1);
+}
+.pc-stage-pct {
+  width: 48px;
+  font-size: 12px;
+  color: #374151;
+  text-align: left;
+}
+
+.pc-stage-status {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  background: rgba(0,0,0,0.04);
+}
+
+.pc-status-icon {
+  display: inline-flex;
+  vertical-align: middle;
+  margin-inline-start: 6px;
+}
+.pc-status-text { display: inline-block; vertical-align: middle; }
+
+.pc-logo-fallback {
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #111827;
+  color: #fff;
+  border-radius: 8px;
+  font-weight: 700;
+}
+
+/* Responsive: shrink the stage bar on small widths */
+@media (max-width: 720px) {
+  .pc-stage-bar { width: 110px; }
+  .pc-stage-pct { display: none; }
+  .pc-stages-header { flex-direction: column; align-items: flex-start; gap: 6px; }
+}
+
+.delay-badge {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.delay-ok {
+  background: #ecfdf3;
+  color: #166534;
+}
+
+.delay-warn {
+  background: #fff7ed;
+  color: #c2410c;
+}
+
+.delay-bad {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.delay-unknown {
+  background: #f3f4f6;
+  color: #4b5563;
+}
+
+.pc-stage-list {
+  display: grid;
+  gap: 10px;
+}
+.pc-stage-list.pc-print-only {
+  display: none;
+}
+.pc-stage-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: #fff;
+}
+.pc-stage-card.status-done {
+  border-color: #bbf7d0;
+  background: #f0fdf4;
+}
+.pc-stage-card.status-current {
+  border-color: #fed7aa;
+  background: #fff7ed;
+}
+.pc-stage-card.status-upcoming {
+  border-color: #e5e7eb;
+  background: #f9fafb;
+}
+.pc-stage-card-top {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 8px;
+  align-items: center;
+}
+.pc-stage-card.status-upcoming .pc-stage-bar {
+  opacity: 0.9;
+}
+.pc-stage-title {
+  font-weight: 700;
+  color: #111827;
+  line-height: 1.3;
+}
+.pc-stage-pill {
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #f3f4f6;
+  color: #111827;
+  font-weight: 600;
+  font-size: 12px;
+}
+.pc-stage-pill.status-done {
+  background: #ecfdf3;
+  color: #166534;
+}
+.pc-stage-pill.status-current {
+  background: #fff7ed;
+  color: #b45309;
+}
+.pc-stage-pill.status-upcoming {
+  background: #f3f4f6;
+  color: #374151;
+}
+.pc-stage-pill.pc-stage-status {
+  background: #eef2ff;
+  color: #3730a3;
+}
+.pc-print-only { display: none; }
+.pc-screen-only { display: block; }
+.delay-cost-red {
+  color: #b91c1c;
+  font-weight: 700;
+}
+
+/* Print: compact layout for milestones/details */
+@media print {
+  .print-card .pc-block {
+    padding: 6px 8px;
+    margin-bottom: 6px;
+    page-break-inside: avoid;
+  }
+  .print-card .pc-screen-only { display: none; }
+  .print-card .pc-print-only { display: grid; }
+  .print-card .pc-stage-card {
+    padding: 6px 8px;
+    border-radius: 8px;
+  }
+  .print-card .pc-stage-card-top {
+    grid-template-columns: 1fr auto auto;
+    gap: 6px;
+  }
+  .print-card .pc-stage-title,
+  .print-card .pc-stage-status,
+  .print-card .pc-stage-pill,
+  .print-card .pc-stage-meta,
+  .print-card .pc-datalist,
+  .print-card .pc-dl-row {
+    font-size: 10.5px;
+    line-height: 1.3;
+  }
+  .print-card .pc-stage-pill {
+    padding: 3px 6px;
+  }
+  .print-card .pc-stage-bar {
+    width: 120px;
+    height: 7px;
+  }
+  .print-card .pc-stage-list {
+    gap: 6px;
+  }
+  .print-card .pc-stage-list.pc-print-only {
+    gap: 4px;
+  }
+  .print-card .pc-stages-summary {
+    padding: 2px 6px;
+    font-size: 10.5px;
+  }
+  .print-card table th,
+  .print-card table td {
+    padding: 6px 6px;
+    font-size: 10.5px;
+  }
+}

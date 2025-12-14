@@ -1,0 +1,56 @@
+/* src/ui/components/KPI.css */
+.kpi-card {
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid #e0e0e0;
+  background: #fafafa;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.kpi-clickable {
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+.kpi-clickable:active {
+  transform: translateY(1px) scale(0.997);
+}
+.kpi-clickable:hover {
+  box-shadow: 0 4px 10px rgba(16,24,40,0.06);
+}
+
+.kpi-label {
+  color: #666;
+}
+
+.kpi-value {
+  font-weight: 600;
+}
+
+.kpi-warning {
+  border-color: #f39c12;
+  background: #fff7e6;
+}
+/* هر کارت پروژه در پرینت یک صفحه جدا */
+@media print {
+  .print-page {
+    page-break-before: always;
+    break-before: page;
+  }
+
+  /* برای اینکه اولین کارت خالی صفحه اول نسازد */
+  .print-page:first-child {
+    page-break-before: auto;
+    break-before: auto;
+  }
+
+  /* تبدیل کارت به صفحه A4 با فاصله حاشیه مناسب */
+  .print-page {
+    width: 100%;
+    min-height: 100vh;
+    padding: 20mm;
+    box-sizing: border-box;
+  }
+}
