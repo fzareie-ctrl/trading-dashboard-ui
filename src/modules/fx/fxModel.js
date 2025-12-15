@@ -23,19 +23,33 @@ export function normalizeFxCard(raw = {}) {
   const totalIn = toNumber(raw.totalIn ?? raw.in);
   const totalOut = toNumber(raw.totalOut ?? raw.out);
   const fee = toNumber(raw.fee ?? raw.cost ?? raw.commission);
+  const projectCode =
+    raw.projectCode ||
+    raw.project?.code ||
+    raw.contract?.code ||
+    raw.code ||
+    null;
+  const settledAt = raw.settledAt || raw.settlementDate || raw.date || null;
 
   const profitUsd = totalIn - totalOut - fee;
 
   return {
     id: String(raw.id || raw.reference || raw.code || `fx-${currency}-${raw.settlementDate || "unknown"}`),
+    code: raw.code || raw.reference || raw.id || null,
     currency,
     pair: raw.pair || `${currency}/USD`,
-    settlementDate: raw.settlementDate || raw.date || null,
+    settlementDate: settledAt,
+    settledAt,
     counterparty: raw.counterparty || raw.customer || raw.vendor || "",
     reference: raw.reference || raw.code || "",
+    status: raw.status || "SETTLED",
+    projectCode,
+    title: raw.title || raw.reference || raw.code || "",
+    description: raw.description || raw.notes || "",
     totalIn,
     totalOut,
     fee,
+    profit: profitUsd,
     profitUsd,
     meta: raw.meta || {},
   };

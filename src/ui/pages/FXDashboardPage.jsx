@@ -1,50 +1,54 @@
 // src/ui/pages/FXDashboardPage.jsx
 import React from "react";
-import { useFxMetrics } from "../../modules/fx/fxMetrics";
-import { formatNumber } from "../../utils/formatters";
-import FXPanel from "../components/fx/FXPanel";
-import FXCard from "../components/fx/FXCard";
+import FXKPIGrid from "../components/fx/FXKPIGrid";
+import FXTable from "../components/fx/FXTable";
+import { usePortfolioEngine } from "../../modules/portfolio/portfolioEngine";
 
 export default function FXDashboardPage() {
-  const { totals } = useFxMetrics();
+  return (
+    <div className="page" dir="rtl">
+      <div className="header">
+        <div>
+          <h1>داشبورد صرافی (FX)</h1>
+          <p>سود و زیان تحقق‌یافته بر مبنای تسویه‌ها</p>
+        </div>
+      </div>
+
+      <StatusIndicator />
+
+      <FXKPIGrid />
+
+      <div style={{ marginTop: 16 }}>
+        <FXTable />
+      </div>
+
+      <div className="card" style={{ marginTop: 16 }}>
+        <div className="card-title">راهنما</div>
+        <p style={{ margin: 0, color: "#4b5563" }}>
+          روی هر Deal در جدول کلیک کنید تا جزئیات کامل آن در صفحه جداگانه نمایش داده شود.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function StatusIndicator() {
+  const { fx } = usePortfolioEngine();
+  const count = fx?.cards?.length || 0;
+  const isEmpty = count === 0;
 
   return (
-    <div className="page">
-      <header className="dashboard-header">
-        <div className="dashboard-header-left">
-          <h1>FX Dashboard</h1>
-          <p style={{ marginBottom: 0 }}>
-            تمرکز روی تسویه و سود/زیان تحقق‌یافته؛ هیچ محاسبه‌ای بر مبنای نرخ لحظه‌ای یا اکسپوژر
-            انجام نمی‌شود.
-          </p>
+    <div className="card" style={{ marginBottom: 12 }}>
+      <div className="card-title">وضعیت داده FX</div>
+      {isEmpty ? (
+        <div style={{ color: "#b91c1c", fontWeight: 700 }}>
+          هیچ Dealی بارگذاری نشده—منبع داده را چک کنید (fxCardsSample یا دیتای واقعی).
         </div>
-      </header>
-
-      <section className="dashboard-section">
-        <h2 className="dashboard-section-title">تصویر لحظه‌ای تسویه</h2>
-        <div className="dashboard-kpi-grid">
-          <FXCard
-            title="سود/زیان تحقق‌یافته"
-            value={formatNumber(Math.round(totals.profitUsd || 0))}
-            currency="USD"
-            subtitle="profit = totalIn - totalOut - fee"
-          />
-          <FXCard
-            title="ورودی تسویه شده"
-            value={formatNumber(Math.round(totals.totalIn || 0))}
-            currency="USD"
-          />
-          <FXCard
-            title="خروجی تسویه شده"
-            value={formatNumber(Math.round(totals.totalOut || 0))}
-            currency="USD"
-          />
+      ) : (
+        <div style={{ color: "#166534", fontWeight: 700 }}>
+          داده بارگذاری شد. تعداد Dealها: {count}
         </div>
-      </section>
-
-      <section className="dashboard-section">
-        <FXPanel />
-      </section>
+      )}
     </div>
   );
 }

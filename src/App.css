@@ -1,5 +1,5 @@
-﻿/* ===========================
-   1) ظ¾ط§غŒظ‡ ظˆ طھط§غŒظ¾ظˆع¯ط±ط§ظپغŒ
+/* ===========================
+   1) پایه و تایپوگرافی
    =========================== */
 
 
@@ -51,21 +51,21 @@ body {
   font-family: var(--font-sans);
 }
 
-/* طµظپط­ظ‡ ط§طµظ„غŒ ط§ظ¾ */
+/* صفحه اصلی اپ */
 .page {
   max-width: 1280px;
   margin: 0 auto;
   padding: 24px 16px 40px;
 }
 
-/* ظ„غŒظ†ع©â€Œظ‡ط§ (ط§ع¯ط± ط¯ط§ط´طھغŒ) */
+/* لینک‌ها (اگر داشتی) */
 a {
   color: inherit;
   text-decoration: none;
 }
 
 /* ===========================
-   2) ظ‡ط¯ط± طµظپط­ظ‡
+   2) هدر صفحه
    =========================== */
 
 .header {
@@ -87,7 +87,7 @@ a {
 }
 
 /* ===========================
-   3) KPI ظ‡ط§
+   3) KPI ها
    =========================== */
 
 .kpi-grid {
@@ -122,7 +122,7 @@ a {
 }
 
 /* ===========================
-   4) ظ„ظگغŒâ€Œط§ظˆطھ ط¬ط¯ظˆظ„ + ع©ط§ط±طھ ظ¾ط±ظˆعکظ‡
+   4) لِی‌اوت جدول + کارت پروژه
    =========================== */
 
 .layout {
@@ -139,7 +139,7 @@ a {
 }
 
 /* ===========================
-   5) ط¬ط¯ظˆظ„ ظ¾ط±ظˆعکظ‡â€Œظ‡ط§
+   5) جدول پروژه‌ها
    =========================== */
 
 .table-section {
@@ -166,7 +166,7 @@ a {
   color: #6b7280;
 }
 
-/* ظپغŒظ„طھط±ظ‡ط§ */
+/* فیلترها */
 .filters-bar {
   display: flex;
   flex-wrap: wrap;
@@ -199,7 +199,7 @@ a {
   flex: 1;
 }
 
-/* ط¬ط¯ظˆظ„ ط§طµظ„غŒ */
+/* جدول اصلی */
 .table-wrapper {
   overflow: auto;
 }
@@ -238,7 +238,7 @@ tbody tr:hover {
   color: #6b7280;
 }
 
-/* طµظپط­ظ‡â€Œط¨ظ†ط¯غŒ */
+/* صفحه‌بندی */
 .pagination {
   display: flex;
   justify-content: center;
@@ -266,7 +266,7 @@ tbody tr:hover {
 }
 
 /* ===========================
-   6) ظ¾ظ†ظ„ ع©ط§ط±طھ ظ¾ط±ظˆعکظ‡
+   6) پنل کارت پروژه
    =========================== */
 
 .project-panel {
@@ -298,7 +298,7 @@ tbody tr:hover {
 .project-panel-printonly {
   display: none;
 }
-/* ظ¾ظˆط³طھظ‡ ع©ظ„غŒ ع©ط§ط±طھ */
+/* پوسته کلی کارت */
 .project-card {
   background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
   border: 1px solid #e5e7eb;
@@ -321,7 +321,7 @@ tbody tr:hover {
   font-size: 13px;
 }
 
-/* طھع¯â€Œظ‡ط§ (Pills) */
+/* تگ‌ها (Pills) */
 
 .pill {
   display: inline-block;
@@ -356,10 +356,10 @@ tbody tr:hover {
 }
 
 /* ===========================
-   7) ط·ط±ط§ط­غŒ ع¯ط±ط§ظپغŒع©غŒ ع©ط§ط±طھ (pc-*)
+   7) طراحی گرافیکی کارت (pc-*)
    =========================== */
 
-/* ظ‡ط¯ط± ع©ط§ط±طھ */
+/* هدر کارت */
 
 .pc-header {
   display: grid;
@@ -387,7 +387,7 @@ tbody tr:hover {
   gap: 6px;
 }
 
-/* ظ„ظˆع¯ظˆ */
+/* لوگو */
 
 .pc-logo {
   height: 68px;
@@ -397,7 +397,7 @@ tbody tr:hover {
   display: block;
 }
 
-/* طھغŒطھط± ع©ط§ط±طھ */
+/* تیتر کارت */
 
 .pc-card-label {
   font-size: 0.8rem;
@@ -415,7 +415,7 @@ tbody tr:hover {
   color: #334155;
 }
 
-/* ط¨ظ„ظˆع©â€Œظ‡ط§غŒ ط¨ط§ظ„ط§غŒ ع©ط§ط±طھ */
+/* بلوک‌های بالای کارت */
 
 .pc-top-grid {
   display: grid;
@@ -430,7 +430,7 @@ tbody tr:hover {
   }
 }
 
-/* ط¨ظ„ظˆع© ط¹ظ…ظˆظ…غŒ */
+/* بلوک عمومی */
 
 .pc-block {
   background: #f9fafb;
@@ -447,7 +447,7 @@ tbody tr:hover {
   padding-right: 6px;
 }
 
-/* ط¯غŒطھط§ظ„غŒط³طھ */
+/* دیتالیست */
 
 .pc-datalist {
   margin: 0;
@@ -456,7 +456,7 @@ tbody tr:hover {
   row-gap: 4px;
 }
 
-/* ظ‡ط± ط±ط¯غŒظپ: ظ„غŒط¨ظ„ ط¨ط§ظ„ط§طŒ ظ…ظ‚ط¯ط§ط± ط²غŒط±ط´ */
+/* هر ردیف: لیبل بالا، مقدار زیرش */
 
 .pc-dl-row {
   display: flex;
@@ -478,7 +478,7 @@ tbody tr:hover {
 }
 
 /* ===========================
-   8) ط¬ط¯ظˆظ„ ظ…ط±ط§ط­ظ„ + ظ…ط¯ط§ط±ع©
+   8) جدول مراحل + مدارک
    =========================== */
 
 .pc-bottom-single {
@@ -492,7 +492,7 @@ tbody tr:hover {
   border: 1px solid #e5e7eb;
 }
 
-/* ط¬ط¯ظˆظ„ ظˆط§ط­ط¯ */
+/* جدول واحد */
 
 .pc-table {
   width: 100%;
@@ -528,7 +528,7 @@ tbody tr:hover {
   width: 110px;
 }
 
-/* ط¬ط¯ظˆظ„ ظ…ط±ط§ط­ظ„ */
+/* جدول مراحل */
 
 .pc-table-stages tbody tr:hover {
   background: #f9fafb;
@@ -636,7 +636,7 @@ tbody tr:hover {
 }
 
 /* ===========================
-   11) ع¯ط²ط§ط±ط´ ع©غŒظپغŒطھ ط¯ط§ط¯ظ‡
+   11) گزارش کیفیت داده
    =========================== */
 
 .data-quality,
@@ -697,7 +697,7 @@ tbody tr:hover {
   overflow: auto;
 }
 
-/* ظ†ظˆط§ط± ط§ط¨ط²ط§ط± ع¯ط²ط§ط±ط´ ع©غŒظپغŒطھ */
+/* نوار ابزار گزارش کیفیت */
 
 .dq-toolbar {
   margin-bottom: 8px;
@@ -713,7 +713,7 @@ tbody tr:hover {
 }
 
 /* ===========================
-   12) ع©ظ†طھط±ظ„ ظ†ط±ط® طھظ†ط²غŒظ„
+   12) کنترل نرخ تنزیل
    =========================== */
 
 .discount-controls {
@@ -805,7 +805,7 @@ tbody tr:hover {
 }
 
 /* ===========================
-   13) ع©ظ„ط§ط³ ط¹ظ…ظˆظ…غŒ ط¨ط±ط§غŒ ظ…ط®ظپغŒâ€Œع©ط±ط¯ظ† ط¯ط± ع†ط§ظ¾
+   13) کلاس عمومی برای مخفی‌کردن در چاپ
    =========================== */
 
 .no-print {
@@ -813,8 +813,46 @@ tbody tr:hover {
 }
 
 /* ===========================
-   14) ظ‚ظˆط§ظ†غŒظ† ع†ط§ظ¾ (ظپظ‚ط· ع©ط§ط±طھ ظ¾ط±ظˆعکظ‡)
+   14) قوانین چاپ (فقط کارت پروژه)
    =========================== */
+
+
+/* ========== FX KPI ========== */
+
+.fx-kpi-grid{
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+  margin: 12px 0 18px;
+}
+
+.fx-kpi-card{
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 12px 14px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+  border: 1px solid #eef2f7;
+}
+
+.fx-kpi-label{
+  font-size: 12px;
+  color: #6b7280;
+  margin-bottom: 6px;
+}
+
+.fx-kpi-value{
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+
+.fx-kpi-safe{
+  border-color: rgba(34,197,94,0.35);
+}
+
+.fx-kpi-danger{
+  border-color: rgba(239,68,68,0.35);
+}
 
 @media print {
   @page {
@@ -918,7 +956,7 @@ tbody tr:hover {
     height: 30px;
   }
 
-  /* ظپغŒطھ ط´ط¯ظ† ع©ط§ط±طھ ط¯ط± غŒع© طµظپط­ظ‡ ع†ط§ظ¾غŒ */
+  /* فیت شدن کارت در یک صفحه چاپی */
   .project-panel {
     padding: 6mm 8mm;
   }
@@ -996,7 +1034,7 @@ tbody tr:hover {
   color: #b91c1c;
 }
 
-  /* ط®ظ„ط§طµظ‡ ع©ط±ط¯ظ† ط¬ط¯ظˆظ„ ظ…ط±ط§ط­ظ„ ط¯ط± ع†ط§ظ¾ */
+  /* خلاصه کردن جدول مراحل در چاپ */
   .pc-table-stages tbody tr:nth-child(n + 5) {
     display: none;
   }
@@ -1005,7 +1043,46 @@ tbody tr:hover {
 
 
 
+
+/* ========== FX KPI ========== */
+
+.fx-kpi-grid{
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+  margin: 12px 0 18px;
+}
+
+.fx-kpi-card{
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 12px 14px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+  border: 1px solid #eef2f7;
+}
+
+.fx-kpi-label{
+  font-size: 12px;
+  color: #6b7280;
+  margin-bottom: 6px;
+}
+
+.fx-kpi-value{
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+
+.fx-kpi-safe{
+  border-color: rgba(34,197,94,0.35);
+}
+
+.fx-kpi-danger{
+  border-color: rgba(239,68,68,0.35);
+}
+
 @media print {
   /* Receivables printable mode (dashboard) */
-  /* (قبلاً برای چاپ بدهکاران استفاده می‌شد، اکنون چاپ در پنجره جدید انجام می‌شود) */
+  /* (����� ���� �ǁ ������� ������� ���ϡ ǘ��� �ǁ �� ����� ���� ����� �����) */
 }
+

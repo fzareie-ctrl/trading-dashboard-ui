@@ -139,6 +139,11 @@ function appReducer(state, action) {
         ...state,
         fx: { ...(state.fx || initialState.fx), selectedCardId: action.payload || null },
       };
+    case "SET_FX_SELECTED_CARD_ID":
+      return {
+        ...state,
+        fx: { ...(state.fx || initialState.fx), selectedCardId: action.payload || null },
+      };
 
     default:
       return state;

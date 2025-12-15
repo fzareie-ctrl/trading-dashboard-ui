@@ -50,5 +50,7 @@ export function usePortfolioEngine() {
     projects,
     currency: portfolioMeta.currency,
     generatedAt: portfolioMeta.generatedAt,
+    fx: state.fx,
+    dispatch,
   };
 }

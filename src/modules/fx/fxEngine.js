@@ -41,3 +41,7 @@ export function useFxEngine(cardsSource) {
     clearFxSelection,
   };
 }
+
+export const setFxSelectedCardId = (dispatch, id) => {
+  dispatch({ type: "SET_FX_SELECTED_CARD_ID", payload: id });
+};

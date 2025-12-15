@@ -41,3 +41,37 @@ export const selectFxByProjectCode = (fxCards, projectCode) => {
     (c) => c.projectCode && c.projectCode === projectCode
   );
 };
+
+export const selectFxProjects = (fxCards) => {
+  const rows = fxCards || [];
+  const map = new Map();
+
+  for (const c of rows) {
+    const key = c.projectCode || "NO_PROJECT";
+    if (!map.has(key)) {
+      map.set(key, {
+        projectCode: key,
+        cards: [],
+        totalIn: 0,
+        totalOut: 0,
+        fee: 0,
+        profitUsd: 0,
+        currency: c.currency || "USD",
+      });
+    }
+    const p = map.get(key);
+    p.cards.push(c);
+
+    // جمع‌های تجمعی
+    p.totalIn += Number(c.totalIn || 0);
+    p.totalOut += Number(c.totalOut || 0);
+    p.fee += Number(c.fee || 0);
+  }
+
+  const result = Array.from(map.values()).map((p) => ({
+    ...p,
+    profitUsd: p.totalIn - p.totalOut - p.fee,
+  }));
+
+  return result;
+};
