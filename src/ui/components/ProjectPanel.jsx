@@ -3,11 +3,14 @@ import React from "react";
 import { usePortfolioEngine } from "../../modules/portfolio/portfolioEngine";
 import { useFiltersEngine } from "../../modules/filters/filtersEngine";
 import { useProjectEngine } from "../../modules/projects/projectEngine";
+import { selectFxByProjectCode } from "../../modules/fx/fxSelectors";
+import FXInlineList from "./fx/FXInlineList";
 import ProjectCard from "./ProjectCard";
 
 export default function ProjectPanel() {
-  const { currency } = usePortfolioEngine();
+  const { currency, fx } = usePortfolioEngine();
   const { filteredProjects } = useFiltersEngine();
+  const fxCards = fx?.cards || [];
 
   const {
     cardsToPrint,
@@ -68,16 +71,24 @@ export default function ProjectPanel() {
       </div>
 
       <div className="project-panel-printonly">
-        {cardsToPrint.map((p) => (
-          <div className="print-page" key={p.id ?? p.code}>
-            <ProjectCard
-              project={p}
-              currency={currency}
-              isSelected={isSelected(p.id)}
-              onToggleSelection={() => toggleProjectSelection(p)}
-            />
-          </div>
-        ))}
+        {cardsToPrint.map((p) => {
+          const projectCode = p?.contract?.code || p?.code || p?.id || null;
+          const relatedFx = selectFxByProjectCode(fxCards, projectCode);
+
+          return (
+            <div className="print-page" key={p.id ?? p.code}>
+              <ProjectCard
+                project={p}
+                currency={currency}
+                isSelected={isSelected(p.id)}
+                onToggleSelection={() => toggleProjectSelection(p)}
+              />
+              <div className="no-print">
+                <FXInlineList cards={relatedFx} currency="USD" />
+              </div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );

@@ -1,5 +1,7 @@
 // src/core/appEngine.jsx
-import React, { createContext, useContext, useReducer } from "react";
+import React, { createContext, useContext, useEffect, useReducer } from "react";
+import { fxCardsSample } from "../data/fxCards.sample";
+import { normalizeFxCard } from "../modules/fx/fxModel";
 
 const AppEngineContext = createContext(null);
 
@@ -24,7 +26,7 @@ const initialState = {
   },
   selection: {
     selectedProjectId: null,
-    selectedProjectIds: [], // برای چندتایی
+    selectedProjectIds: [], // á?á?á?ä? ã?â?á?á?á?ä?ä?
   },
   ui: {
     theme: "light",
@@ -34,8 +36,12 @@ const initialState = {
     // which project is currently shown in the full detail page
     detailProjectId: null,
   },
-  // 🔥 نرخ تنزیل به‌عنوان بخشی از state سراسری
-  discountRate: 0.12, // ۱۲٪ دیفالت
+  fx: {
+    cards: [],
+    selectedCardId: null,
+  },
+  // ñ??? â?á?á? á?â?áýä?â? á?â?ƒ??á?â?â?á?â? á?á?á?ä? á?áý state á?á?á?á?á?ä?
+  discountRate: 0.12, // ä?äýâ? á?ä?â?á?â?á?
 };
 
 function appReducer(state, action) {
@@ -115,11 +121,23 @@ function appReducer(state, action) {
         ui: { ...state.ui, ...action.payload },
       };
 
-    // 🔥 تنظیم نرخ تنزیل
+    // ñ??? á?â?á?ä?â? â?á?á? á?â?áýä?â?
     case "SET_DISCOUNT_RATE":
       return {
         ...state,
         discountRate: action.payload,
+      };
+
+    case "SET_FX_CARDS":
+      return {
+        ...state,
+        fx: { ...(state.fx || initialState.fx), cards: action.payload || [] },
+      };
+
+    case "SET_SELECTED_FX_CARD":
+      return {
+        ...state,
+        fx: { ...(state.fx || initialState.fx), selectedCardId: action.payload || null },
       };
 
     default:
@@ -129,6 +147,16 @@ function appReducer(state, action) {
 
 export function AppEngineProvider({ children }) {
   const [state, dispatch] = useReducer(appReducer, initialState);
+
+  useEffect(() => {
+    const current = state.fx?.cards || [];
+    if (current.length === 0) {
+      dispatch({
+        type: "SET_FX_CARDS",
+        payload: fxCardsSample.map(normalizeFxCard),
+      });
+    }
+  }, [state.fx?.cards?.length, dispatch]);
 
   return (
     <AppEngineContext.Provider value={{ state, dispatch }}>
